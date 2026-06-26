@@ -1,30 +1,12 @@
 #include <iostream>
+#include "currentloop.h"
+#include "tonkgauge.h"
 
 // press = 17.776
 // lvl = 4.0117035
 
 
 using namespace std;
-
-double func_x(double minVal, double maxVal, double current){
-    return minVal + (maxVal - minVal) * (current - 4) / 16;
-}
-
-double func_s(double vVal, double hVal){
-    return (vVal / hVal);
-}
-
-double func_mid_s(double vVal, double vVal2, double hVal, double hVal2){
-    return ((vVal - vVal2) / (hVal - hVal2));
-}
-
-double func_air_p(double pVal, double pVal2, double hVal, double hVal2){
-    return pVal - pVal2 - 1.3 * (hVal - hVal2);
-}
-
-double func_mass(double sVal, double sVal2, double pVal, double pVal2){
-    return (sVal * pVal / 9.815 - sVal2 * pVal2 / 9.815);
-}
 
 int main()
 {  
@@ -37,50 +19,55 @@ int main()
     const double Y_min = 0;
     const double Y_max = 15000;
 
-    double t_value, p_value, l_value, t_physval, p_physval, l_physval;
+    double t_curr_val, p_curr_val, l_curr_val, t_phys_val, p_phys_val, l_phys_val;
 
     cout << "Enter temp(mA):    " << endl;
-    cin >> t_value;
-    double tempr = func_x(T_min, T_max, t_value);
+    cin >> t_curr_val;
+    CurrentLoop calc_temp(T_min, T_max, t_curr_val);
+    double tempr_calc_val = calc_temp.calc_x();
 
     cout << "Enter pressure(mA):" << endl;
-    cin >> p_value;
-    double press = func_x(P_min, P_max, p_value);
+    cin >> p_curr_val;
+    CurrentLoop calc_press(P_min, P_max, p_curr_val);
+    double press_calc_val = calc_press.calc_x();
 
     cout << "Enter level(mA):   " << endl;
-    cin >> l_value;
-    double level = func_x(Y_min, Y_max, l_value);
+    cin >> l_curr_val;
+    CurrentLoop calc_lvl(Y_min, Y_max, l_curr_val);
+    double level_calc_val = calc_lvl.calc_x();
 
     cout << "\nEnter temp:    " << endl;
-    cin >> t_physval;
+    cin >> t_phys_val;
 
     cout << "Enter pressure:" << endl;
-    cin >> p_physval;
+    cin >> p_phys_val;
 
     cout << "Enter level:   " << endl;
-    cin >> l_physval;
+    cin >> l_phys_val;
 
-    float v_value = 10581.4;
-    float v_physval = 1297.1;
+    float v_curr_val = 10581.4;
+    float v_phys_val = 1297.1;
 
-    float s_value = func_s(v_value, level);
-    float s_physval = func_s(v_physval, l_physval);
+    TonkGauge TG;
 
-    double mid_s = func_mid_s(v_value, v_physval, level, l_physval);
+    float s_curr_val = TG.calc_s_area(v_curr_val, level_calc_val);
+    float s_phys_val = TG.calc_s_area(v_phys_val, l_phys_val);
 
-    double air = func_air_p(press, p_physval, level, l_physval);
+    double s_calc_val = TG.calc_s_mid(v_curr_val, v_phys_val, level_calc_val, l_phys_val);
 
-    double mass = func_mass(s_value, s_physval, press, p_physval);
+    double press_air_val = TG.calc_press_air(press_calc_val, p_phys_val, level_calc_val, l_phys_val);
 
-    cout << "\nTemp(mA) :  " << tempr << endl;
-    cout << "Pres(mA) :  " << press << endl;
-    cout << "Levl(mA) :  " << level << endl;
-    cout << "Temp phys:  " << t_physval << endl;
-    cout << "Pres phys:  " << p_physval << endl;
-    cout << "Levl phys:  " << l_physval << '\n' << endl;
-    cout << "Volm_After:       " << s_value << endl;
-    cout << "Volm_Before:      " << s_physval << endl;
-    cout << "s mid value:       " << mid_s << endl;
-    cout << "Pressure air:    " << air << endl;
-    cout << "Mass:       " << mass << endl;
+    double mass_calc_val = TG.calc_mass_val(s_curr_val, s_phys_val, press_calc_val, p_phys_val);
+
+    cout << "\nTemp(mA) :  " << tempr_calc_val << endl;
+    cout << "Pres(mA) :  " << press_calc_val << endl;
+    cout << "Levl(mA) :  " << level_calc_val << endl;
+    cout << "Temp phys:  " << t_phys_val << endl;
+    cout << "Pres phys:  " << p_phys_val << endl;
+    cout << "Levl phys:  " << l_phys_val << '\n' << endl;
+    cout << "Volm_After:       " << s_curr_val << endl;
+    cout << "Volm_Before:      " << s_phys_val << endl;
+    cout << "s mid value:       " << s_calc_val << endl;
+    cout << "Pressure air:    " << press_air_val << endl;
+    cout << "Mass:       " << mass_calc_val << endl;
 }
